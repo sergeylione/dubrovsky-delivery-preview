@@ -17,8 +17,13 @@
   const PIN_ICON =
     '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.3-6-11a6 6 0 1 1 12 0c0 5.7-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg>';
 
+  /* Delivery ordering is paused until Yandex Delivery and Yandex Pay are connected. */
+  const DELIVERY_ORDERING_PAUSED = true;
+
   const I18N = {
     ru: {
+      serviceUnavailable: "Сервис временно недоступен",
+      goToDelivery: "Перейти к доставке",
       dinein: "в зале",
       delivery: "доставка",
       cart: "корзина",
@@ -98,6 +103,8 @@
       alcoholDineinOnly: "Алкоголь доступен только в зале рестобара",
     },
     en: {
+      serviceUnavailable: "Service is temporarily unavailable",
+      goToDelivery: "Go to delivery",
       dinein: "dine-in",
       delivery: "delivery",
       cart: "cart",
@@ -171,6 +178,8 @@
       alcoholDineinOnly: "Alcohol is available for dine-in only",
     },
     ch: {
+      serviceUnavailable: "服务暂时不可用",
+      goToDelivery: "前往外送",
       dinein: "堂食",
       delivery: "外卖配送",
       cart: "购物车",
@@ -766,6 +775,58 @@
     }
   }
 
+  function unavailableHtml(extraClass) {
+    if (!DELIVERY_ORDERING_PAUSED) return "";
+    return '<div class="dlv-unavailable-row' + (extraClass ? " " + extraClass : "") + '">' +
+      '<div class="dlv-unavailable" role="status">' +
+      '<span class="dlv-unavailable__dot" aria-hidden="true"></span>' +
+      "<span>" + esc(t("serviceUnavailable")) + "</span></div>" +
+      '<a class="dlv-unavailable__link" href="https://dubrest.ru/#delivery">' + esc(t("goToDelivery")) + "</a>" +
+      "</div>";
+  }
+
+  function mountUnavailableBanner() {
+    document.querySelectorAll(".dlv-unavailable-row.dlv-unavailable--page").forEach((el) => el.remove());
+    if (!DELIVERY_ORDERING_PAUSED || dlv.mode !== "delivery") return;
+    const html = unavailableHtml("dlv-unavailable--page");
+    if (!html) return;
+    const make = () => {
+      const d = document.createElement("div");
+      d.innerHTML = html;
+      return d.firstElementChild;
+    };
+    const visible = (el) => el && el.getClientRects().length > 0 && getComputedStyle(el).display !== "none";
+    let placed = false;
+    const info = document.querySelector(".list__info-container");
+    if (info) {
+      const b = make();
+      // Below the heading block (not inside it): the heading row is a 1440px-wide flex row,
+      // so an item placed to the right of the title would be off-screen on iPad.
+      info.parentNode.insertBefore(b, info.nextSibling);
+      placed = true;
+    }
+    // Dish / drink / wine cards: the page is a flex row, so an in-flow banner would become a column.
+    if (!placed && document.querySelector(".body--is-kitchen-page, .body--is-bar-page, .body--is-wine-page")) {
+      const b = make();
+      b.classList.add("dlv-unavailable--floating");
+      document.body.appendChild(b);
+      placed = true;
+    }
+    if (!placed) {
+      const bars = [...document.querySelectorAll(".dlv-mobile-bar, .dlv-head")].filter(visible);
+      const bar = bars[0];
+      if (bar && !bar.classList.contains("dlv-head--floating") && bar.parentNode) {
+        bar.parentNode.insertBefore(make(), bar.nextSibling);
+        placed = true;
+      }
+    }
+    if (!placed) {
+      const b = make();
+      b.classList.add("dlv-unavailable--floating");
+      document.body.appendChild(b);
+    }
+  }
+
   function mountDeliveryNote() {
     const infoContainer = document.querySelector(".list__info-container");
     if (!infoContainer) return;
@@ -916,6 +977,7 @@
       '<button type="button" class="dlv-drawer__close" data-dlv-close-checkout>' + esc(t("close")) + "</button>" +
       "</div>" +
       '<div class="dlv-drawer__body">' +
+      unavailableHtml("dlv-unavailable--drawer") +
       '<section class="dlv-sec">' +
       '<div class="dlv-sec__head">' +
       '<h3 class="dlv-sec__title">' + esc(t("orderItems")) + "</h3>" +
@@ -980,8 +1042,9 @@
           '<div class="dlv-sum__line"><span>' + esc(isCourier ? t("deliveryLineCourier") : t("deliveryLinePickup")) + "</span><span>" + esc(formatRub(stats.fee)) + "</span></div>" +
           '<div class="dlv-sum__line dlv-sum__line--total"><span>' + esc(t("total")) + "</span><span>" + esc(formatRub(stats.total)) + "</span></div>" +
           "</div>" +
-          '<button type="button" class="dlv-pay-btn" data-dlv-submit' + (canSubmit ? "" : " disabled") + ">" +
-          esc(t("payBtn")) + " " + esc(formatRub(stats.total)) +
+          '<button type="button" class="dlv-pay-btn" data-dlv-submit' + (canSubmit && !DELIVERY_ORDERING_PAUSED ? "" : " disabled") +
+          (DELIVERY_ORDERING_PAUSED ? ' aria-disabled="true" data-dlv-paused="1"' : "") + ">" +
+          (DELIVERY_ORDERING_PAUSED ? esc(t("serviceUnavailable")) : esc(t("payBtn")) + " " + esc(formatRub(stats.total))) +
           "</button>" +
           "</div>"
         : "") +
@@ -1115,6 +1178,7 @@
     ensureOverlays();
     mountHeaders();
     mountDeliveryNote();
+    mountUnavailableBanner();
     mountCards();
     renderDrawer();
     renderStatus();
@@ -1173,6 +1237,10 @@
   }
 
   async function submitOrder() {
+    if (DELIVERY_ORDERING_PAUSED) {
+      dlvToast(t("serviceUnavailable"));
+      return;
+    }
     const stats = cartStats();
     if (stats.count === 0) return;
     const payload = {

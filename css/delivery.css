@@ -1644,3 +1644,204 @@ body.is--dlv-delivery .card__counter-container .dub-plus {
     padding-top: 142px !important;
   }
 }
+
+
+/* ---------- Delivery paused: "Сервис временно не работает" ---------- */
+.dlv-unavailable {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 14px 0 4px;
+  padding: 11px 22px 10px;
+  border: 1px solid rgba(198, 164, 67, 0.7);
+  border-radius: 999px;
+  background: rgba(19, 19, 18, 0.55);
+  box-shadow: 0 0 18px rgba(198, 164, 67, 0.22);
+  color: #f5efe6;
+  font-family: Munterra, sans-serif;
+  font-size: 15px;
+  font-style: normal;
+  letter-spacing: 0.06em;
+  line-height: 1.3;
+  text-align: center;
+  text-transform: none;
+}
+.dlv-unavailable__dot {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #C6A443;
+  box-shadow: 0 0 10px rgba(198, 164, 67, 0.8);
+}
+.dlv-unavailable--floating {
+  position: fixed;
+  top: 84px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 90;
+  margin: 0;
+  background: rgba(19, 19, 18, 0.92);
+  max-width: calc(100vw - 32px);
+}
+.dlv-unavailable--drawer {
+  width: 100%;
+  margin: 14px 0 6px;
+  border-radius: 14px;
+  background: rgba(198, 164, 67, 0.10);
+}
+.dlv-unavailable--foot {
+  width: 100%;
+  margin: 4px 0 10px;
+  border-radius: 14px;
+  background: rgba(198, 164, 67, 0.10);
+}
+.dlv-pay-btn[data-dlv-paused] {
+  background: transparent;
+  border-color: rgba(198, 164, 67, 0.45);
+  color: rgba(241, 233, 218, 0.7);
+  cursor: not-allowed;
+  opacity: 1;
+}
+.dlv-pay-btn[data-dlv-paused]:hover {
+  box-shadow: none;
+  text-shadow: none;
+}
+@media screen and (max-width: 767px) {
+  .dlv-unavailable {
+    font-size: 13px;
+    padding: 9px 16px 8px;
+    margin: 10px 0 2px;
+    letter-spacing: 0.04em;
+  }
+  .dlv-unavailable--page {
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .dlv-unavailable--floating {
+    top: 132px;
+  }
+}
+
+/* ---------- Delivery paused: row with status + link to dubrest.ru/#delivery ---------- */
+.dlv-unavailable-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  margin: 14px 0 4px;
+  max-width: 100%;
+}
+.dlv-unavailable-row > .dlv-unavailable {
+  margin: 0;
+}
+.dlv-unavailable-row.dlv-unavailable--floating {
+  justify-content: center;
+  width: max-content;
+  padding: 6px;
+}
+.dlv-unavailable-row.dlv-unavailable--floating > .dlv-unavailable {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+.dlv-unavailable-row.dlv-unavailable--drawer {
+  width: 100%;
+  margin: 14px 0 6px;
+}
+.dlv-unavailable__link {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 9px 22px 8px;
+  border: 1px solid #C6A443;
+  border-radius: 999px;
+  background: #C6A443;
+  color: #131312 !important;
+  -webkit-text-fill-color: #131312;
+  font-family: Munterra, sans-serif;
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  text-decoration: none !important;
+  text-transform: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: box-shadow 0.24s ease, background-color 0.24s ease, color 0.24s ease, text-shadow 0.24s ease;
+}
+.dlv-unavailable__link:hover,
+.dlv-unavailable__link:focus-visible {
+  background: #d4b255;
+  color: #131312 !important;
+  box-shadow: 0 0 20px rgba(198, 164, 67, 0.45), 0 0 8px rgba(198, 164, 67, 0.35);
+  outline: none;
+}
+@media screen and (max-width: 767px) {
+  .dlv-unavailable-row {
+    margin: 10px 0 2px;
+    gap: 8px;
+  }
+  .dlv-unavailable-row.dlv-unavailable--page {
+    justify-content: center;
+  }
+  .dlv-unavailable__link {
+    min-height: 36px;
+    font-size: 12px;
+    padding: 8px 16px 7px;
+  }
+}
+
+.dlv-unavailable-row.dlv-unavailable--floating {
+  flex-direction: column;
+  align-items: center;
+  border: 1px solid rgba(198, 164, 67, 0.7);
+  border-radius: 22px;
+  background: rgba(19, 19, 18, 0.92);
+  box-shadow: 0 0 18px rgba(198, 164, 67, 0.22);
+  padding: 8px 8px 8px;
+}
+.dlv-unavailable--floating {
+  top: 92px;
+  left: auto;
+  right: 28px;
+  transform: none;
+}
+@media screen and (max-width: 767px) {
+  .dlv-unavailable--floating {
+    top: auto;
+    bottom: 84px;
+    right: auto;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+}
+
+@media screen and (min-width: 768px) {
+  .dlv-unavailable-row.dlv-unavailable--floating {
+    top: auto;
+    bottom: 28px;
+    right: 28px;
+  }
+}
+
+@media screen and (min-width: 768px) {
+  .dlv-unavailable-row.dlv-unavailable--floating {
+    right: auto;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 22px;
+  }
+}
+
+@media screen and (max-width: 767px) {
+  .dlv-unavailable-row.dlv-unavailable--floating {
+    top: 146px;
+    bottom: auto;
+  }
+}
