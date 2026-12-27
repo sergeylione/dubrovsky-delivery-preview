@@ -33,8 +33,13 @@
 }
 
 .dlv-account svg {
-  color: #C6A443;
+  display: block;
   flex: 0 0 auto;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  color: #C6A443;
+  overflow: visible;
 }
 
 .dlv-account__label {
@@ -50,13 +55,15 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 22px;
-  height: 22px;
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
   border-radius: 999px;
   background: #C6A443;
   color: #131312;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1;
+  text-transform: uppercase;
 }
 
 .dlv-account:hover,
@@ -68,13 +75,19 @@
   outline: none;
 }
 
+/* Active-order dot sits on the circle edge, out of the flex flow, so the icon stays centered */
 .dlv-account.is--active-order::after {
   content: "";
-  width: 6px;
-  height: 6px;
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  width: 7px;
+  height: 7px;
   border-radius: 999px;
   background: #C6A443;
+  border: 1.5px solid #131312;
   box-shadow: 0 0 8px rgba(198, 164, 67, 0.8);
+  pointer-events: none;
 }
 
 @media screen and (max-width: 1200px) and (min-width: 768px) {
@@ -1162,4 +1175,18 @@
 }
 .acc-courier__avatar {
   text-transform: uppercase;
+}
+
+/* Start screen: left logo column is white, logo stays black, soft golden glow on hover */
+.main .main__hero {
+  background: #ffffff;
+}
+.main .main__hero .dub-logo-full {
+  transition: filter 0.25s ease;
+}
+.main .main__hero .hero__logo-link:hover .dub-logo-full,
+.main .main__hero .hero__logo-link:focus-visible .dub-logo-full {
+  opacity: 1;
+  filter: brightness(0) saturate(100%) invert(72%) sepia(46%) saturate(640%) hue-rotate(6deg) brightness(0.96)
+    drop-shadow(0 0 10px rgba(198, 164, 67, 0.55)) drop-shadow(0 0 22px rgba(198, 164, 67, 0.35));
 }

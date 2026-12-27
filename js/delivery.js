@@ -94,6 +94,8 @@
       backToMenu: "вернуться в меню",
       minShort: "мин",
       cityPrefix: "благовещенск, ",
+      addedToDelivery: (n) => "Добавлено в корзину доставки · " + n + " шт.",
+      alcoholDineinOnly: "Алкоголь доступен только в зале рестобара",
     },
     en: {
       dinein: "dine-in",
@@ -165,6 +167,8 @@
       backToMenu: "back to menu",
       minShort: "min",
       cityPrefix: "blagoveshchensk, ",
+      addedToDelivery: (n) => "Added to delivery cart · " + n,
+      alcoholDineinOnly: "Alcohol is available for dine-in only",
     },
     ch: {
       dinein: "堂食",
@@ -236,6 +240,8 @@
       backToMenu: "返回菜单",
       minShort: "分钟",
       cityPrefix: "布拉戈维申斯克, ",
+      addedToDelivery: (n) => "已加入外卖购物车 · " + n,
+      alcoholDineinOnly: "酒水仅限堂食",
     },
   };
 
@@ -709,8 +715,11 @@
         else navbar.appendChild(head);
       }
       head.innerHTML = modeSwitchMarkup() + (isDel ? cartBtnMarkup() : "") + accountBtnMarkup();
+    } else if (document.querySelector(".main .main__hero, .main .sections-container, .dub-phone-home")) {
+      // Start screen (5 columns): no delivery / cart / account panel
+      if (existingFloat) existingFloat.remove();
     } else if (document.querySelector("#app > *")) {
-      // Home or dish detail page on desktop/tablet: floating pill bar
+      // Dish detail page on desktop/tablet: floating pill bar
       if (!existingFloat) {
         existingFloat = document.createElement("div");
         existingFloat.id = "dlv-head-floating";
@@ -1117,6 +1126,31 @@
     requestAnimationFrame(syncAll);
   }
 
+  /* ---------- Small toast (delivery notices) ---------- */
+  let dlvToastTimer = null;
+  function dlvToast(text) {
+    let el = document.getElementById("dlv-toast");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "dlv-toast";
+      el.className = "dlv-toast";
+      el.setAttribute("role", "status");
+      document.body.appendChild(el);
+    }
+    el.textContent = text;
+    el.hidden = false;
+    clearTimeout(dlvToastTimer);
+    dlvToastTimer = setTimeout(() => {
+      el.hidden = true;
+    }, 2400);
+  }
+
+  function detailQtyValue() {
+    const c = document.querySelector(".add__item__counter");
+    const n = Math.floor(Number(c ? c.textContent : 1) || 1);
+    return Math.max(1, n);
+  }
+
   /* ---------- Actions ---------- */
   function setMode(nextMode) {
     if (nextMode !== "delivery" && nextMode !== "dinein") return;
@@ -1234,6 +1268,40 @@
         e.preventDefault();
         dlv.statusOpen = false;
         syncAll();
+        return;
+      }
+
+      // Dish detail page: "Добавить в заказ" adds the chosen quantity to the delivery cart
+      const detailAdd = e.target.closest("[data-add-qty]");
+      if (detailAdd && dlv.mode === "delivery") {
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        const id = detailAdd.dataset.addQty;
+        const dish = dlv.dishesById.get(id);
+        if (dish && isAlcoholicDish(dish)) {
+          dlvToast(t("alcoholDineinOnly"));
+          return;
+        }
+        const qty = detailQtyValue();
+        changeQty(id, qty);
+        dlvToast(t("addedToDelivery")(qty));
+        return;
+      }
+
+      // Pairing "+" buttons (dish detail, search) in delivery mode -> delivery cart
+      const menuAdd = e.target.closest("[data-add]");
+      if (menuAdd && dlv.mode === "delivery" && !menuAdd.closest(".category__item--new")) {
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        const id = menuAdd.dataset.add;
+        const dish = dlv.dishesById.get(id);
+        if (!dish || isAlcoholicDish(dish)) {
+          dlvToast(t("alcoholDineinOnly"));
+          return;
+        }
+        changeQty(id, 1);
         return;
       }
 

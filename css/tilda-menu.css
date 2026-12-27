@@ -12993,3 +12993,47 @@ body:has(.dub-qr-menu) {
     background-repeat: no-repeat !important;
   }
 }
+
+/* List view (smallCards, .is--card-position): the equal-row rules above force the big card
+   template to display:flex/grid !important, which beat .is--new.is--card-position{display:none}.
+   Both templates then rendered: descriptions and a second "+" leaked out of the big template,
+   and its photo landed in the subgrid tracks above the horizontal list cards.
+   From 1024px (where the list toggle exists and the horizontal cards are shown) hide the big
+   template again and take list items out of the 4-track subgrid. */
+@media screen and (min-width: 1024px) {
+  .category__list.is--recommended.is--new.is--card-position > .category__item--new {
+    display: flex !important;
+    flex-direction: column !important;
+    grid-row: auto !important;
+    grid-template-rows: none !important;
+  }
+  .category__list.is--recommended.is--new.is--card-position > .category__item--new > .category__item-link.is--new.is--card-position {
+    display: none !important;
+  }
+  .category__list.is--recommended.is--new.is--card-position > .category__item--new > .category__item-link.is--new-small.is--cards.is--card-position {
+    flex: 1 1 auto !important;
+    width: 100%;
+  }
+  .category__item-link.is--new-small.is--cards.is--card-position .recom-item__info.is--hookah.is--fruit {
+    min-width: 0;
+  }
+  .category__item-link.is--new-small.is--cards.is--card-position .catalog__item-name.is--new-recommended.is--card-position {
+    flex: 0 0 auto;
+    margin-bottom: 0.6rem;
+  }
+  .category__item-link.is--new-small.is--cards.is--card-position .catalog__item-description.is--list-card {
+    flex: 1 1 auto;
+    min-height: 0;
+    margin: 0 0 0.6rem;
+    color: rgba(241, 233, 218, 0.62);
+    font-family: "PT Serif", Ptserif, serif;
+    font-style: italic;
+    font-size: 0.95rem;
+    line-height: 1.3;
+    text-transform: none;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+  }
+}

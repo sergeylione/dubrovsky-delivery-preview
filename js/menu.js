@@ -767,6 +767,7 @@ function cardHtml(dish, index) {
         <div class="new-item__bg item-bg-parent is--hookah is--fruit is--card-position">${bg}</div>
         <div class="recom-item__info is--hookah is--fruit">
           <h2 class="catalog__item-name is--new-recommended is--card-position">${dishName(dish)}</h2>
+          <p class="catalog__item-description is--list-card">${dishDesc(dish)}</p>
             <div class="catalog-item__price-container is--recom is--hookah is--card-position">
             <div class="catalog__item-price w-embed"><h2 class="catalog__item-price is--recommend is--price">${priceLabel(dish)}</h2></div>
             ${plusBtn(dish.id)}

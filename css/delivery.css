@@ -43,7 +43,8 @@
   padding: 0 18px 0 14px;
   height: 48px;
   flex: 0 0 auto;
-  background: linear-gradient(90deg, rgba(19, 19, 18, 0) 0%, #131312 14%);
+  /* Blend with the current section background (kitchen green, bar amber, wine bordeaux) */
+  background: transparent;
   position: relative;
   z-index: 10;
 }
@@ -1573,5 +1574,73 @@ body.is--dlv-delivery .card__counter-container .dub-plus {
   .dlv-back {
     margin-top: 18px;
     width: 100%;
+  }
+}
+
+/* ---------- Delivery panel blends with section backgrounds ---------- */
+.dlv-head,
+.dlv-head--floating,
+.dlv-mobile-bar {
+  background: transparent !important;
+  backdrop-filter: none;
+}
+.dlv-head--floating {
+  border-color: rgba(241, 233, 218, 0.28);
+}
+.dlv-mode {
+  background: rgba(19, 19, 18, 0.18);
+  border-color: rgba(241, 233, 218, 0.32);
+}
+.dlv-cart,
+.dlv-account {
+  background: rgba(19, 19, 18, 0.14);
+}
+.dlv-mobile-bar {
+  border-bottom-color: rgba(241, 233, 218, 0.14);
+}
+
+/* ---------- Delivery toast ---------- */
+.dlv-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  z-index: 10020;
+  padding: 11px 20px 12px;
+  border-radius: 999px;
+  background: #1c1c1b;
+  border: 1px solid rgba(198, 164, 67, 0.6);
+  box-shadow: 0 0 24px rgba(198, 164, 67, 0.35);
+  color: #F1E9DA;
+  font-family: Munterra, sans-serif;
+  font-size: 14px;
+  max-width: calc(100vw - 32px);
+  text-align: center;
+}
+.dlv-toast[hidden] {
+  display: none !important;
+}
+
+/* Phone dish / drink / wine card: the page wrapper is a flex row, so the in-flow mobile
+   delivery bar became a tall left column and pushed the card off to the right.
+   Pin the bar under the "вернуться в каталог / заказ" row instead. */
+@media screen and (max-width: 767px) {
+  .body--is-kitchen-page > .dlv-mobile-bar,
+  .body--is-bar-page > .dlv-mobile-bar,
+  .body--is-wine-page > .dlv-mobile-bar {
+    position: fixed !important;
+    top: 86px !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    box-sizing: border-box;
+    z-index: 58;
+    justify-content: center;
+  }
+  .body--is-kitchen-page > .barba-container.container,
+  .body--is-bar-page > .barba-container.container,
+  .body--is-wine-page > .barba-container.container {
+    padding-top: 142px !important;
   }
 }
